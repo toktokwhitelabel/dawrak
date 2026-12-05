@@ -92,7 +92,11 @@ class DemoDriver {
     tap('barber.next');
     await _wait(2600);
     tap('barber.next');
-    await _wait(3200);
+    await _wait(2600);
+
+    tap('barber.qr');
+    await _wait(3600);
+    _popToRoot();
 
     container.read(authControllerProvider.notifier).switchRole(AppUserRole.admin);
     await _wait(7000);

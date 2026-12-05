@@ -16,6 +16,7 @@ import '../../demo/demo_driver.dart';
 import '../../domain/queue_engine.dart';
 import '../../state/providers.dart';
 import '../common/queue_list_card.dart';
+import '../qr/salon_qr_sheet.dart';
 
 /// لوحة الحلاق: الزبون اللي جوه، زرار "التالي"، الزباين اللي من غير حجز،
 /// ووقف الحجز مؤقتًا.
@@ -34,12 +35,15 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
   @override
   void initState() {
     super.initState();
-    DemoDriver.instance.bindAll({'barber.next': _next});
+    DemoDriver.instance.bindAll({
+      'barber.next': _next,
+      'barber.qr': _openQr,
+    });
   }
 
   @override
   void dispose() {
-    DemoDriver.instance.unbindAll(['barber.next']);
+    DemoDriver.instance.unbindAll(['barber.next', 'barber.qr']);
     super.dispose();
   }
 
@@ -50,6 +54,12 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
     if (!mounted) return;
     setState(() => _working = false);
     showAppSnack(context, 'ناديت الزبون اللي بعده');
+  }
+
+  void _openQr() {
+    final salon = ref.read(salonByIdProvider(widget.salonId));
+    if (salon == null) return;
+    showSalonQrSheet(context, salon: salon);
   }
 
   Future<void> _togglePause(bool paused) async {
@@ -148,6 +158,11 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'كود الحجز على الباب',
+            onPressed: () => showSalonQrSheet(context, salon: salon),
+            icon: const Icon(Icons.qr_code_2_rounded),
+          ),
           IconButton(
             tooltip: 'رجوع لواجهة العميل',
             onPressed: () => ref

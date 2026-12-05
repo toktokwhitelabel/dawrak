@@ -41,6 +41,15 @@ class Formatters {
     return '${digits(hour12)}:${digits(minute)} $period';
   }
 
+  static const List<String> _months = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+  ];
+
+  /// يوم الشهر والشهر: "٥ ديسمبر".
+  static String day(DateTime date) =>
+      '${digits(date.day)} ${_months[date.month - 1]}';
+
   /// اسم مختصر: "أحمد محمد" → "أحمد م."
   static String shortName(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));

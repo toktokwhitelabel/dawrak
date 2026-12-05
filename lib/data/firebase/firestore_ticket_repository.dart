@@ -59,6 +59,20 @@ class FirestoreTicketRepository implements TicketRepository {
   }
 
   @override
+  Stream<List<QueueTicket>> watchCustomerHistory(String customerId) {
+    return _tickets
+        .where('customerId', isEqualTo: customerId)
+        .where('status',
+            whereIn: [TicketStatus.done.name, TicketStatus.cancelled.name])
+        .snapshots()
+        .map((snapshot) {
+      final list = _mapTickets(snapshot)
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return list.take(20).toList();
+    });
+  }
+
+  @override
   Stream<List<QueueTicket>> watchToday({String? salonId}) {
     final start = DateTime.now();
     final startOfDay = DateTime(start.year, start.month, start.day);

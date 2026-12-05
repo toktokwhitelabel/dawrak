@@ -40,6 +40,17 @@ class LocalTicketRepository implements TicketRepository {
   }
 
   @override
+  Stream<List<QueueTicket>> watchCustomerHistory(String customerId) {
+    return _store.watch(() {
+      final history = _store.tickets
+          .where((ticket) => !ticket.isActive && ticket.customerId == customerId)
+          .toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return history.take(20).toList();
+    });
+  }
+
+  @override
   Stream<List<QueueTicket>> watchToday({String? salonId}) {
     return _store.watch(() => _today(salonId));
   }

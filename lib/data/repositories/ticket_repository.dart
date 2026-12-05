@@ -26,6 +26,9 @@ abstract class TicketRepository {
   /// كل أدوار العميل النشطة في أي صالون.
   Stream<List<QueueTicket>> watchCustomerTickets(String customerId);
 
+  /// حجوزات العميل اللي خلصت أو اتلغت، الأحدث الأول.
+  Stream<List<QueueTicket>> watchCustomerHistory(String customerId);
+
   /// حجوزات النهاردة (للإدارة).
   Stream<List<QueueTicket>> watchToday({String? salonId});
 

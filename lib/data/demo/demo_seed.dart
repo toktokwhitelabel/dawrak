@@ -147,6 +147,42 @@ class DemoSeed {
       );
     }
 
+    // سجل حجوزات العميل التجريبي نفسه، عشان تاب "حجزي" يبان فيه تاريخ.
+    final pastVisits = [
+      (days: 3, hour: 18, done: true, salon: salons()[0]),
+      (days: 9, hour: 17, done: true, salon: salons()[2]),
+      (days: 16, hour: 19, done: false, salon: salons()[1]),
+    ];
+    var historyNumber = 3;
+    for (final visit in pastVisits) {
+      final createdAt = DateTime(
+        now.year,
+        now.month,
+        now.day - visit.days,
+        visit.hour,
+        30,
+      );
+      tickets.add(
+        QueueTicket(
+          id: 'history-${visit.days}',
+          salonId: visit.salon.id,
+          salonName: visit.salon.name,
+          customerId: 'demo-user',
+          customerName: 'فارس محمد',
+          customerPhone: '01012345678',
+          number: historyNumber--,
+          status:
+              visit.done ? TicketStatus.done : TicketStatus.cancelled,
+          isWalkIn: false,
+          priceEgp: visit.salon.priceEgp,
+          createdAt: createdAt,
+          calledAt: visit.done ? createdAt.add(const Duration(minutes: 9)) : null,
+          finishedAt:
+              visit.done ? createdAt.add(const Duration(minutes: 30)) : null,
+        ),
+      );
+    }
+
     return tickets;
   }
 }

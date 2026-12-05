@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/async_section.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/section_header.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../data/models/queue_ticket.dart';
@@ -18,54 +19,132 @@ class MyBookingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).user;
+    if (user == null) return const SizedBox.shrink();
+
+    final active = ref.watch(myTicketsProvider(user.id));
+    final history = ref.watch(myHistoryProvider(user.id));
 
     return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 6),
-            child: Text(
-              'حجزي',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppColors.ink,
-              ),
+          const Text(
+            'حجزي',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.ink,
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              'كل الأدوار اللي إنت فيها دلوقتي.',
-              style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+          const SizedBox(height: 6),
+          const Text(
+            'الأدوار اللي إنت فيها دلوقتي، واللي حجزتها قبل كده.',
+            style: TextStyle(fontSize: 13.5, color: AppColors.muted),
+          ),
+          const SizedBox(height: 18),
+          AsyncSection<List<QueueTicket>>(
+            value: active,
+            loadingHeight: 220,
+            builder: (tickets) {
+              if (tickets.isEmpty) {
+                return const EmptyState(
+                  icon: Icons.event_available_outlined,
+                  title: 'مفيش حجز شغال',
+                  subtitle: 'اختار صالون من تاب الصالونات واحجز دورك بضغطة.',
+                );
+              }
+              return Column(
+                children: [
+                  for (var i = 0; i < tickets.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 12),
+                    _BookingCard(ticket: tickets[i]),
+                  ],
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 28),
+          const SectionHeader(title: 'حجوزات فاتت'),
+          const SizedBox(height: 10),
+          AsyncSection<List<QueueTicket>>(
+            value: history,
+            loadingHeight: 150,
+            builder: (tickets) {
+              if (tickets.isEmpty) {
+                return const EmptyState(
+                  icon: Icons.history_rounded,
+                  title: 'لسه مفيش حجوزات قديمة',
+                  subtitle: 'كل حجز يخلص أو يتلغي هيظهر هنا بمعاده.',
+                );
+              }
+              return Column(
+                children: [
+                  for (var i = 0; i < tickets.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 10),
+                    _HistoryCard(ticket: tickets[i]),
+                  ],
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// كارت حجز قديم: خلص أو اتلغى.
+class _HistoryCard extends StatelessWidget {
+  const _HistoryCard({required this.ticket});
+
+  final QueueTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = ticket.status == TicketStatus.done;
+    final when = ticket.scheduledAt ?? ticket.createdAt;
+
+    return SoftCard(
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: done ? AppColors.successSoft : AppColors.background,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(
+              done ? Icons.check_rounded : Icons.close_rounded,
+              size: 20,
+              color: done ? AppColors.success : AppColors.muted,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(width: 12),
           Expanded(
-            child: user == null
-                ? const SizedBox.shrink()
-                : AsyncSection<List<QueueTicket>>(
-                    value: ref.watch(myTicketsProvider(user.id)),
-                    loadingHeight: 300,
-                    builder: (tickets) {
-                      if (tickets.isEmpty) {
-                        return const EmptyState(
-                          icon: Icons.event_available_outlined,
-                          title: 'مفيش حجز شغال',
-                          subtitle:
-                              'اختار صالون من تاب الصالونات واحجز دورك بضغطة.',
-                        );
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                        itemCount: tickets.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) =>
-                            _BookingCard(ticket: tickets[index]),
-                      );
-                    },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ticket.salonName,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
                   ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '${Formatters.day(when)} · ${Formatters.clock(when)}',
+                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          StatusChip(
+            label: done ? 'خلص' : 'اتلغى',
+            color: done ? AppColors.success : AppColors.muted,
+            background: done ? AppColors.successSoft : AppColors.background,
           ),
         ],
       ),

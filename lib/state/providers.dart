@@ -93,6 +93,12 @@ final myTicketsProvider =
   return ref.watch(ticketRepositoryProvider).watchCustomerTickets(customerId);
 });
 
+/// حجوزات العميل القديمة (خلصت أو اتلغت).
+final myHistoryProvider =
+    StreamProvider.family<List<QueueTicket>, String>((ref, customerId) {
+  return ref.watch(ticketRepositoryProvider).watchCustomerHistory(customerId);
+});
+
 final dayStatsProvider =
     StreamProvider.family<DayStats, String?>((ref, salonId) {
   return ref.watch(ticketRepositoryProvider).watchDayStats(salonId: salonId);

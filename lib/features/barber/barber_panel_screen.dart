@@ -239,7 +239,7 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
           ),
           if (scheduled.isNotEmpty) ...[
             const SizedBox(height: 26),
-            const SectionHeader(title: 'حجوزات بموعد النهاردة'),
+            const SectionHeader(title: 'حجوزات بموعد'),
             SoftCard(
               child: Column(
                 children: [

@@ -400,6 +400,11 @@ class _ScheduledHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final at = ticket.scheduledAt!;
+    final now = DateTime.now();
+    final isToday =
+        at.year == now.year && at.month == now.month && at.day == now.day;
+
     return Column(
       children: [
         const SizedBox(height: 6),
@@ -433,7 +438,7 @@ class _ScheduledHeader extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         Text(
-          Formatters.clock(ticket.scheduledAt!),
+          Formatters.clock(at),
           style: const TextStyle(
             fontSize: 46,
             fontWeight: FontWeight.w800,
@@ -442,9 +447,9 @@ class _ScheduledHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
-          'ميعادك النهاردة',
-          style: TextStyle(fontSize: 13, color: AppColors.muted),
+        Text(
+          isToday ? 'ميعادك النهاردة' : 'ميعادك بكرة',
+          style: const TextStyle(fontSize: 13, color: AppColors.muted),
         ),
         const SizedBox(height: 18),
         const Center(

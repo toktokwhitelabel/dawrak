@@ -27,26 +27,42 @@ Future<BookingChoice?> showBookingSheet(
   );
 }
 
-/// المواعيد المتاحة للحجز المسبق النهاردة.
-List<DateTime> bookingSlots(Salon salon, {DateTime? from}) {
+/// مواعيد الحجز المسبق: النهاردة لو لسه فيه وقت، وإلا بكرة.
+class BookingDay {
+  const BookingDay({required this.isTomorrow, required this.slots});
+
+  final bool isTomorrow;
+  final List<DateTime> slots;
+}
+
+BookingDay bookingDay(Salon salon, {DateTime? from}) {
   final now = from ?? DateTime.now();
+  final today = _slotsFrom(salon, now);
+  if (today.isNotEmpty) {
+    return BookingDay(isTomorrow: false, slots: today);
+  }
+  final tomorrow = DateTime(now.year, now.month, now.day + 1, 9);
+  return BookingDay(isTomorrow: true, slots: _slotsFrom(salon, tomorrow));
+}
+
+/// [start] هو أول وقت ممكن الحجز فيه (بيفتح من ١٠ الصبح ويقفل ١١ بالليل).
+List<DateTime> _slotsFrom(Salon salon, DateTime start) {
   const openHour = 10;
   const closeHour = 23;
   final step = salon.avgServiceMinutes < 15 ? 15 : salon.avgServiceMinutes;
 
-  var next = now.add(Duration(minutes: step));
-  next = DateTime(
-    next.year,
-    next.month,
-    next.day,
-    next.hour,
-    ((next.minute + 4) ~/ 5) * 5,
-  );
+  var next = start.hour < openHour
+      ? DateTime(start.year, start.month, start.day, openHour)
+      : start.add(Duration(minutes: step));
+  if (next.minute % 5 != 0) {
+    next = DateTime(next.year, next.month, next.day, next.hour,
+        ((next.minute + 4) ~/ 5) * 5);
+  }
 
-  final closing = DateTime(now.year, now.month, now.day, closeHour);
+  final closing = DateTime(next.year, next.month, next.day, closeHour);
   final slots = <DateTime>[];
   while (slots.length < 8 && next.isBefore(closing)) {
-    if (next.hour >= openHour) slots.add(next);
+    slots.add(next);
     next = next.add(Duration(minutes: step));
   }
   return slots;
@@ -91,7 +107,8 @@ class _BookingSheetState extends State<_BookingSheet> {
     final eta = widget.position <= 1
         ? 0
         : (widget.position - 1) * salon.avgServiceMinutes;
-    final slots = bookingSlots(salon);
+    final day = bookingDay(salon);
+    final slots = day.slots;
     final canConfirm = !_withTime || _slot != null;
 
     return Padding(
@@ -134,8 +151,10 @@ class _BookingSheetState extends State<_BookingSheet> {
             if (slots.isEmpty)
               const _SlotsEmpty()
             else ...[
-              const Text(
-                'اختار ميعاد يناسبك',
+              Text(
+                day.isTomorrow
+                    ? 'مفيش مواعيد النهاردة، دي مواعيد بكرة'
+                    : 'اختار ميعاد يناسبك',
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,

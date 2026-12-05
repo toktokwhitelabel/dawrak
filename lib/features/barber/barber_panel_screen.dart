@@ -140,6 +140,8 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
 
     final serving = QueueEngine.servingTicket(queue, salonId: widget.salonId);
     final waiting = QueueEngine.waitingTickets(queue, salonId: widget.salonId);
+    final scheduled =
+        QueueEngine.scheduledTickets(queue, salonId: widget.salonId);
 
     return Scaffold(
       appBar: AppBar(
@@ -235,6 +237,20 @@ class _BarberPanelScreenState extends ConsumerState<BarberPanelScreen> {
               ),
             ],
           ),
+          if (scheduled.isNotEmpty) ...[
+            const SizedBox(height: 26),
+            const SectionHeader(title: 'حجوزات بموعد النهاردة'),
+            SoftCard(
+              child: Column(
+                children: [
+                  for (var i = 0; i < scheduled.length; i++) ...[
+                    if (i > 0) const Divider(height: 18),
+                    _ScheduledTile(ticket: scheduled[i]),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 26),
           SectionHeader(
             title: 'الدور',
@@ -414,6 +430,52 @@ class _StatTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// صف حجز بموعد في لوحة الحلاق.
+class _ScheduledTile extends StatelessWidget {
+  const _ScheduledTile({required this.ticket});
+
+  final QueueTicket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.primarySoft,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            Formatters.clock(ticket.scheduledAt!),
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primaryDark,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            ticket.customerName,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+        Text(
+          ticket.customerPhone,
+          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+        ),
+      ],
     );
   }
 }

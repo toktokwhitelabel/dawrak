@@ -31,7 +31,12 @@ abstract class TicketRepository {
 
   Stream<DayStats> watchDayStats({String? salonId});
 
-  Future<QueueTicket> book({required Salon salon, required AppUser customer});
+  /// [scheduledAt] فاضي = حجز دلوقتي في الطابور، وإلا حجز بموعد.
+  Future<QueueTicket> book({
+    required Salon salon,
+    required AppUser customer,
+    DateTime? scheduledAt,
+  });
 
   Future<void> cancel({required String ticketId});
 

@@ -149,13 +149,15 @@ class _SalonDetailScreenState extends ConsumerState<SalonDetailScreen> {
     final user = ref.read(authControllerProvider).user;
     if (user == null) return;
 
-    final confirmed = await showBookingSheet(context, salon: salon);
-    if (confirmed != true) return;
+    final choice = await showBookingSheet(context, salon: salon);
+    if (choice == null) return;
 
     try {
-      await ref
-          .read(ticketRepositoryProvider)
-          .book(salon: salon, customer: user);
+      await ref.read(ticketRepositoryProvider).book(
+            salon: salon,
+            customer: user,
+            scheduledAt: choice.scheduledAt,
+          );
       if (!mounted) return;
       _openTicket(context);
     } on BookingException catch (error) {

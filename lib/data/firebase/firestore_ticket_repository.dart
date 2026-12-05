@@ -83,6 +83,7 @@ class FirestoreTicketRepository implements TicketRepository {
   Future<QueueTicket> book({
     required Salon salon,
     required AppUser customer,
+    DateTime? scheduledAt,
   }) {
     return _enqueue(
       salon: salon,
@@ -90,6 +91,7 @@ class FirestoreTicketRepository implements TicketRepository {
       phone: customer.phone,
       customerId: customer.id,
       isWalkIn: false,
+      scheduledAt: scheduledAt,
     );
   }
 
@@ -114,6 +116,7 @@ class FirestoreTicketRepository implements TicketRepository {
     required String phone,
     required String customerId,
     required bool isWalkIn,
+    DateTime? scheduledAt,
   }) async {
     final salonRef = _salons.doc(salon.id);
     final ticketRef = _tickets.doc();
@@ -140,11 +143,13 @@ class FirestoreTicketRepository implements TicketRepository {
         isWalkIn: isWalkIn,
         priceEgp: salon.priceEgp,
         createdAt: now,
+        scheduledAt: scheduledAt,
       );
 
       transaction.set(ticketRef, ticket.toJson());
       transaction.update(salonRef, {
-        'waitingCount': waiting + 1,
+        // الحجز بموعد مش بيزوّد الطابور دلوقتي.
+        if (scheduledAt == null) 'waitingCount': waiting + 1,
         'lastNumber': lastNumber + 1,
       });
     });

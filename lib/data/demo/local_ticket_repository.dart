@@ -55,6 +55,7 @@ class LocalTicketRepository implements TicketRepository {
   Future<QueueTicket> book({
     required Salon salon,
     required AppUser customer,
+    DateTime? scheduledAt,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     final current = _store.salonById(salon.id) ?? salon;
@@ -73,11 +74,15 @@ class LocalTicketRepository implements TicketRepository {
       isWalkIn: false,
       priceEgp: current.priceEgp,
       createdAt: DateTime.now(),
+      scheduledAt: scheduledAt,
     );
     _store.addTicket(ticket);
-    _store.replaceSalon(
-      current.copyWith(waitingCount: current.waitingCount + 1),
-    );
+    // الحجز بموعد مش بيزوّد الطابور دلوقتي.
+    if (scheduledAt == null) {
+      _store.replaceSalon(
+        current.copyWith(waitingCount: current.waitingCount + 1),
+      );
+    }
     return ticket;
   }
 

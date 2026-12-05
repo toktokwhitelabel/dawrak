@@ -180,6 +180,9 @@ class _TicketBody extends StatelessWidget {
       children: [
         _AlertBanner(alert: alert),
         const SizedBox(height: 8),
+        if (ticket.isScheduled)
+          _ScheduledHeader(ticket: ticket, salonName: salonName)
+        else ...[
         Center(
           child: PositionRing(
             progress: progress,
@@ -238,6 +241,7 @@ class _TicketBody extends StatelessWidget {
             style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
         ),
+        ],
         const SizedBox(height: 24),
         SoftCard(
           child: Column(
@@ -249,9 +253,20 @@ class _TicketBody extends StatelessWidget {
               const Divider(height: 20),
               _DetailRow(
                 label: 'نوع الحجز',
-                value: ticket.isWalkIn ? 'زيارة بدون حجز' : 'حجز من التطبيق',
+                value: ticket.isWalkIn
+                    ? 'زيارة بدون حجز'
+                    : ticket.isScheduled
+                        ? 'حجز بموعد'
+                        : 'حجز من التطبيق',
               ),
               const Divider(height: 20),
+              if (ticket.isScheduled) ...[
+                _DetailRow(
+                  label: 'الميعاد',
+                  value: Formatters.clock(ticket.scheduledAt!),
+                ),
+                const Divider(height: 20),
+              ],
               _DetailRow(
                 label: 'سعر الحلقة',
                 value: Formatters.money(ticket.priceEgp),
@@ -368,6 +383,85 @@ class _DetailRow extends StatelessWidget {
             fontSize: 14,
             fontWeight: FontWeight.w700,
             color: AppColors.ink,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+/// رأس شاشة الحجز بموعد: الميعاد بدل رقم الدور.
+class _ScheduledHeader extends StatelessWidget {
+  const _ScheduledHeader({required this.ticket, required this.salonName});
+
+  final QueueTicket ticket;
+  final String salonName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        const SizedBox(height: 6),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(30),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.event_available_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'حجز بموعد',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          Formatters.clock(ticket.scheduledAt!),
+          style: const TextStyle(
+            fontSize: 46,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primaryDark,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'ميعادك النهاردة',
+          style: TextStyle(fontSize: 13, color: AppColors.muted),
+        ),
+        const SizedBox(height: 18),
+        const Center(
+          child: Text(
+            'روح الصالون في معادك، وهنبعتلك إشعار قبلها',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: Text(
+            salonName,
+            style: const TextStyle(fontSize: 13, color: AppColors.muted),
           ),
         ),
       ],

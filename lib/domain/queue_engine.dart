@@ -14,10 +14,26 @@ class QueueEngine {
     final waiting = tickets
         .where((ticket) =>
             ticket.status == TicketStatus.waiting &&
+            !ticket.isScheduled &&
             (salonId == null || ticket.salonId == salonId))
         .toList()
       ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return waiting;
+  }
+
+  /// حجوزات بموعد النهاردة، مرتبة بالميعاد.
+  static List<QueueTicket> scheduledTickets(
+    List<QueueTicket> tickets, {
+    String? salonId,
+  }) {
+    final scheduled = tickets
+        .where((ticket) =>
+            ticket.isScheduled &&
+            ticket.isActive &&
+            (salonId == null || ticket.salonId == salonId))
+        .toList()
+      ..sort((a, b) => a.scheduledAt!.compareTo(b.scheduledAt!));
+    return scheduled;
   }
 
   /// الزبون اللي جوه دلوقتي.

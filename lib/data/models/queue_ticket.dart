@@ -31,6 +31,7 @@ class QueueTicket {
     required this.isWalkIn,
     required this.priceEgp,
     required this.createdAt,
+    this.scheduledAt,
     this.calledAt,
     this.finishedAt,
   });
@@ -48,10 +49,17 @@ class QueueTicket {
   final bool isWalkIn;
   final int priceEgp;
   final DateTime createdAt;
+
+  /// ميعاد الحجز المسبق. null يعني حجز "دلوقتي" واقف في الطابور.
+  final DateTime? scheduledAt;
   final DateTime? calledAt;
   final DateTime? finishedAt;
 
-  bool get isActive => status == TicketStatus.waiting || status == TicketStatus.serving;
+  bool get isActive =>
+      status == TicketStatus.waiting || status == TicketStatus.serving;
+
+  /// حجز بموعد مش واقف في الطابور دلوقتي.
+  bool get isScheduled => scheduledAt != null;
 
   int? get waitMinutes {
     final end = calledAt ?? finishedAt;
@@ -62,6 +70,7 @@ class QueueTicket {
   QueueTicket copyWith({
     TicketStatus? status,
     int? number,
+    DateTime? scheduledAt,
     DateTime? calledAt,
     DateTime? finishedAt,
   }) {
@@ -77,6 +86,7 @@ class QueueTicket {
       isWalkIn: isWalkIn,
       priceEgp: priceEgp,
       createdAt: createdAt,
+      scheduledAt: scheduledAt ?? this.scheduledAt,
       calledAt: calledAt ?? this.calledAt,
       finishedAt: finishedAt ?? this.finishedAt,
     );
@@ -95,6 +105,8 @@ class QueueTicket {
       isWalkIn: json['isWalkIn'] as bool? ?? false,
       priceEgp: (json['priceEgp'] as num?)?.toInt() ?? 0,
       createdAt: _readDate(json['createdAt']),
+      scheduledAt:
+          json['scheduledAt'] == null ? null : _readDate(json['scheduledAt']),
       calledAt: json['calledAt'] == null ? null : _readDate(json['calledAt']),
       finishedAt:
           json['finishedAt'] == null ? null : _readDate(json['finishedAt']),
@@ -112,6 +124,7 @@ class QueueTicket {
         'isWalkIn': isWalkIn,
         'priceEgp': priceEgp,
         'createdAt': createdAt.millisecondsSinceEpoch,
+        'scheduledAt': scheduledAt?.millisecondsSinceEpoch,
         'calledAt': calledAt?.millisecondsSinceEpoch,
         'finishedAt': finishedAt?.millisecondsSinceEpoch,
       };

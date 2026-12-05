@@ -10,10 +10,10 @@ import '../../data/models/salon.dart';
 /// `--dart-define=WEB_BASE_URL=https://example.com`
 const String _webBaseUrl = String.fromEnvironment(
   'WEB_BASE_URL',
-  defaultValue: 'https://dawrak.app',
+  defaultValue: 'https://toktokwhitelabel.github.io/dawrak',
 );
 
-String salonWebLink(Salon salon) => '$_webBaseUrl/s/${salon.id}';
+String salonWebLink(Salon salon) => '$_webBaseUrl/?salon=${salon.id}';
 
 /// كود QR بيتطبع على باب الصالون: الزبون يصوره ويحجز من غير ما ينزّل التطبيق.
 Future<void> showSalonQrSheet(BuildContext context, {required Salon salon}) {

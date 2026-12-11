@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/dawrak/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="مرايا — اعرف دورك في الصالون قبل ما تروح، واحجز من موبايلك في ثانية.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="مرايا">
+  <meta name="theme-color" content="#13372C">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>مرايا — اعرف دورك قبل ما تروح الصالون</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      background: #13372C;
+    }
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at 50% 34%, #1C4636 0%, #13372C 76%);
+      transition: opacity 0.32s ease;
+      z-index: 10;
+    }
+    #boot-splash img {
+      width: 214px;
+      max-width: 62vw;
+      height: auto;
+      display: block;
+    }
+    #boot-splash .boot-sub {
+      font-family: "Tajawal", "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      color: rgba(246, 239, 226, 0.7);
+    }
+    #boot-splash.boot-done {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="boot-splash">
+    <img src="brand/maraya-logo-horizontal-reversed.png" alt="مرايا">
+    <div class="boot-sub">بنجهّز التطبيق…</div>
+  </div>
+  <script>
+    (function () {
+      function dropSplash() {
+        var s = document.getElementById('boot-splash');
+        if (!s || s.className.indexOf('boot-done') !== -1) return;
+        s.className += ' boot-done';
+        setTimeout(function () {
+          if (s && s.parentNode) s.parentNode.removeChild(s);
+        }, 420);
+      }
+      window.addEventListener('flutter-first-frame', dropSplash);
+      setTimeout(dropSplash, 15000);
+    })();
+  </script>
+  <script src="push.js" defer></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
